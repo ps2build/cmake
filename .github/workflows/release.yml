@@ -23,7 +23,15 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" "cmake-${GITHUB_REF_NAME}.zip" --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+        run: |
+          # A tag with "-" is a prerelease. Every other tag is the latest release.
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            kind="--prerelease"
+          else
+            kind="--latest"
+          fi
+          gh release create "$GITHUB_REF_NAME" "cmake-${GITHUB_REF_NAME}.zip" --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "$kind"
+
       - name: Update manifest
         env:
           GH_TOKEN: ${{ secrets.MANIFEST_DISPATCH_TOKEN }}
